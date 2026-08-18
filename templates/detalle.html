@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ producto.nombre }} — Tienda Online{% endblock %}
+
+{% block content %}
+    <a href="{{ url_for('inicio') }}" class="btn btn-link text-decoration-none mb-3 px-0">
+        <i class="bi bi-arrow-left"></i> Volver al catálogo
+    </a>
+    <div class="card shadow-sm border-0">
+        <div class="row g-0">
+            <div class="col-md-5">
+                <img src="{{ url_for('static', filename='uploads/' + (producto.imagen if producto.imagen else 'default.png')) }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="{{ producto.nombre }}" style="min-height: 300px;">
+            </div>
+            <div class="col-md-7">
+                <div class="card-body p-4">
+                    <span class="badge bg-info text-dark mb-2 fs-6">{{ producto.tipo | capitalize }}</span>
+                    <h1 class="fw-bold mb-1">{{ producto.nombre }}</h1>
+                    <p class="text-muted mb-4"><i class="bi bi-upc-scan"></i> Código: {{ producto.codigo }}</p>
+                    
+                    <h2 class="text-primary fw-bold mb-4">${{ "%.2f"|format(producto.precio_final()) }}</h2>
+                    
+                    <div class="bg-light p-3 rounded mb-4">
+                        <p class="mb-2"><i class="bi bi-box-seam"></i> <strong>Stock disponible:</strong> {{ producto.stock }} unidades</p>
+                        
+                        {% if producto.tipo == "fisico" %}
+                            <p class="mb-2"><i class="bi bi-basket"></i> <strong>Peso:</strong> {{ producto.peso_kg }} kg</p>
+                            <p class="mb-0"><i class="bi bi-truck"></i> <strong>Costo de envío:</strong> ${{ "%.2f"|format(producto.costo_envio_por_kg) }} por kg</p>
+                        {% elif producto.tipo == "digital" %}
+                            <p class="mb-0"><i class="bi bi-key"></i> <strong>Tipo de licencia:</strong> {{ producto.licencia|capitalize }}</p>
+                        {% elif producto.tipo == "perecible" %}
+                            <p class="mb-0"><i class="bi bi-calendar-event"></i> <strong>Días para vencer:</strong> {{ producto.dias_para_vencer }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-3">
+                        {% if session.get('usuario_rol') == 'cliente' %}
+                        <form action="{{ url_for('agregar_carrito', producto_id=producto.id) }}" method="POST">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="bi bi-cart-plus"></i> Agregar al carrito
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if session.get('usuario_rol') == 'admin' %}
+                        <a href="{{ url_for('editar_producto', producto_id=producto.id) }}" class="btn btn-warning px-4">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <form action="{{ url_for('eliminar_producto', producto_id=producto.id) }}" method="POST" onsubmit="return confirm('¿Seguro que quieres desactivar este producto?');">
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-trash"></i> Desactivar
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

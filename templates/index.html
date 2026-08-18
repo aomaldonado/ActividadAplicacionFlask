@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block titulo %}Catálogo — Tienda Online{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4 fw-bold text-secondary"><i class="bi bi-grid-3x3-gap-fill text-primary"></i> Catálogo de Productos</h1>
+    <div class="row g-4">
+        {% for producto in productos %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <img src="{{ url_for('static', filename='uploads/' + (producto.imagen if producto.imagen else 'default.png')) }}" class="card-img-top" alt="{{ producto.nombre }}">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-2">
+                        <span class="badge bg-info text-dark">{{ producto.tipo | capitalize }}</span>
+                        <small class="text-muted ms-2">Cod: {{ producto.codigo }}</small>
+                    </div>
+                    <h5 class="card-title fw-bold">{{ producto.nombre }}</h5>
+                    <p class="card-text fs-4 fw-bold text-primary mt-auto">
+                        ${{ "%.2f"|format(producto.precio_final()) }}
+                    </p>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{{ url_for('detalle_producto', producto_id=producto.id) }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-eye"></i> Detalle
+                        </a>
+                        {% if session.get('usuario_rol') == 'cliente' %}
+                        <form action="{{ url_for('agregar_carrito', producto_id=producto.id) }}" method="POST" class="w-100">
+                            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-cart-plus"></i> Añadir</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-light text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <p class="mt-3 text-muted fs-5">No hay productos disponibles todavía.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}
